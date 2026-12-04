@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+type: software
+title: "tppgen: public-data target product profile drafts"
+abstract: "Drafts the public-data half of a Target Product Profile for an indication, with a competitive landscape and a drug-repurposing screen."
+authors:
+  - family-names: Sharma
+    given-names: Dhruv Akhilesh
+    orcid: "https://orcid.org/0009-0008-2445-7976"
+    email: dhruva.bioin@gmail.com
+    affiliation: Dhruva
+repository-code: "https://github.com/DhruvASharma2004/tppgen"
+url: "https://dhruvasharma2004.github.io/dhruva/"
+date-released: "2026-12-04"
+keywords:
+  - target product profile
+  - drug development
+  - competitive intelligence
