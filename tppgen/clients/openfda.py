@@ -57,6 +57,12 @@ def label_for_drug(name: str) -> dict | None:
     return None
 
 
+_SECTION_TITLES = sorted((t.split() for t in (
+    "INDICATIONS AND USAGE", "INDICATIONS & USAGE", "DOSAGE AND ADMINISTRATION", "DOSAGE FORMS AND STRENGTHS",
+    "CONTRAINDICATIONS", "WARNINGS AND PRECAUTIONS", "WARNINGS", "PRECAUTIONS", "ADVERSE REACTIONS",
+    "DRUG INTERACTIONS", "USE IN SPECIFIC POPULATIONS", "CLINICAL STUDIES", "CLINICAL PHARMACOLOGY",
+    "MECHANISM OF ACTION", "HOW SUPPLIED/STORAGE AND HANDLING", "HOW SUPPLIED", "BOXED WARNING")),
+    key=len, reverse=True)
 _ALLCAPS = re.compile(r"^[A-Z][A-Z'()/&-]+$")
 
 
@@ -72,6 +78,12 @@ def _strip_section_heading(text: str) -> str:
     if i < len(words) and re.fullmatch(r"\d+(\.\d+)?", words[i]):
         i += 1
     start = i
+    # A known section title is stripped exactly, so an all-caps brand name that
+    # follows it ("INDICATIONS AND USAGE FIRDAPSE® is ...") is kept.
+    for title in _SECTION_TITLES:
+        n = len(title)
+        if [w.rstrip(":") for w in words[start:start + n]] == title:
+            return " ".join(words[start + n:])
     while i < len(words) and (_ALLCAPS.fullmatch(words[i]) or words[i] in ("AND", "OR", "&")):
         i += 1
     # Only strip if it looked like a heading (at least one all-caps word of 3+).

@@ -80,7 +80,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-bet
   <div class="wrap"><div class="copy">
     <p class="kick">Planet 03 · Target Product Profiles, drafted from public data</p>
     <h1 id="h">87% right. <em>0% invented.</em></h1>
-    <p class="lede">87% of drafted fields matched the public record on 20 rare diseases the tool had not seen (687 of 786). 0 fields stated anything missing from their cited source, and all 552 fields with no public answer were left blank. The other 13% were real records applied wrongly.</p>
+    <p class="lede">87% of drafted fields matched the public record on 20 rare diseases the tool had not seen (687 of 786). 0 fields stated anything missing from their cited source, and all 552 fields with no public answer were left blank. The other 13% were wrong: usually a real record put in the wrong field, sometimes an approved drug it missed.</p>
     <div class="btns"><a class="b1" href="https://github.com/DhruvASharma2004/tppgen">See the code</a><a class="b3" href="https://github.com/DhruvASharma2004/tppgen/blob/main/benchmark/REPORT.md">Read the benchmark</a></div>
   </div></div>
 </section>
@@ -91,7 +91,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-bet
     <p class="note">Most drug programs start with a Target Product Profile. About two-thirds of it is public, and teams usually assemble it by hand. tppgen drafts that part with one command from FDA labels, trial registries and orphan designations, with a source on every field. What only a company knows, it leaves blank. It never guesses.</p>
     <p class="cap">Excerpt of a real run · Lambert-Eaton myasthenic syndrome</p>
     <div class="split">
-      <pre class="term glass mono"><span class="p">$</span> python -m tppgen build EFO_0020094
+      <pre class="term glass mono" tabindex="0"><span class="p">$</span> python -m tppgen build EFO_0020094
 Resolving EFO_0020094 ...
 <span class="ar">-&gt;</span> <b>Lambert-Eaton myasthenic syndrome</b>
 Fetching registered trials ...
