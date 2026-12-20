@@ -39,7 +39,7 @@ pip install -r requirements.txt
 
 ```bash
 python -m tppgen search "myotonic dystrophy"     # resolve to an ontology term
-python -m tppgen build EFO_0004956 --open        # draft the TPP for that term
+python -m tppgen build MONDO_0016107 --open      # draft the TPP for that term
 ```
 
 Resolution is a separate step on purpose: a TPP built against the wrong ontology

@@ -1,7 +1,7 @@
 """Command line entry point.
 
   python -m tppgen search "myotonic dystrophy"
-  python -m tppgen build EFO_0004956 --out dm1.html
+  python -m tppgen build MONDO_0016107 --out dm1.html
 """
 from __future__ import annotations
 
@@ -213,7 +213,7 @@ def main(argv=None) -> int:
     s.set_defaults(func=cmd_search)
 
     b = sub.add_parser("build", help="build a draft TPP for a confirmed term")
-    b.add_argument("efo_id", help="EFO or MONDO id from 'search', e.g. EFO_0004956")
+    b.add_argument("efo_id", help="EFO or MONDO id from 'search', e.g. MONDO_0016107")
     b.add_argument("--out", help="output HTML path")
     b.add_argument("--max-studies", type=int, default=300)
     b.add_argument("--max-labels", type=int, default=12,
