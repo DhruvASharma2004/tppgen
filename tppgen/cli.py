@@ -11,7 +11,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from . import aggregate, draft, orphan, render
+from . import aggregate, draft, orphan, render, repurpose
 from .clients import clinicaltrials, openfda, opentargets, pubmed
 from .clients._http import ApiError
 
@@ -203,6 +203,45 @@ def cmd_build(args) -> int:
     return 0
 
 
+def cmd_repurpose(args) -> int:
+    try:
+        disease = opentargets.disease_detail(args.efo_id)
+    except ApiError as exc:
+        print(f"Could not reach Open Targets: {exc}", file=sys.stderr)
+        return 1
+    name = disease.get("name")
+    if not name:
+        print(f"No disease found for {args.efo_id}. Run 'search' first.", file=sys.stderr)
+        return 1
+    print(f"Screening {name} ({args.efo_id}) ...")
+    n = len([t for t in disease.get("top_targets") or [] if t.get("id")][:args.max_targets])
+    print(f"  -> {n} associated targets to screen")
+
+    try:
+        studies = list(clinicaltrials.studies(name, max_studies=args.max_studies))
+    except ApiError as exc:
+        print(f"  ! ClinicalTrials.gov unavailable ({exc}); "
+              f"candidates cannot be checked against trials in this indication", file=sys.stderr)
+        studies = []
+    else:
+        print(f"  -> {len(studies)} trials in this indication, to rule out what has been tried")
+
+    result = repurpose.screen(disease, studies, opentargets.target_drugs,
+                              max_targets=args.max_targets)
+    for f in result["failed_targets"]:
+        print(f"  ! target skipped: {f}", file=sys.stderr)
+
+    out = Path(args.out or f"repurpose-{args.efo_id}.html")
+    out.write_text(render.render_repurpose(result), encoding="utf-8")
+    print(f"\n{len(result['approved_candidates'])} approved elsewhere · "
+          f"{len(result['candidates']) - len(result['approved_candidates'])} clinical-stage · "
+          f"{len(result['already_studied'])} already studied here")
+    print(f"Written to {out.resolve()}")
+    if args.open:
+        webbrowser.open(out.resolve().as_uri())
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="tppgen", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -220,6 +259,15 @@ def main(argv=None) -> int:
                    help="how many Open Targets drugs to look up labels for")
     b.add_argument("--open", action="store_true", help="open the page when done")
     b.set_defaults(func=cmd_build)
+
+    r = sub.add_parser("repurpose", help="screen existing drugs against this disease's targets")
+    r.add_argument("efo_id", help="EFO or MONDO id from 'search', e.g. MONDO_0016107")
+    r.add_argument("--out", help="output HTML path")
+    r.add_argument("--max-targets", type=int, default=8,
+                   help="how many of the disease's top associated targets to screen")
+    r.add_argument("--max-studies", type=int, default=300)
+    r.add_argument("--open", action="store_true", help="open the page when done")
+    r.set_defaults(func=cmd_repurpose)
 
     args = p.parse_args(argv)
     return args.func(args)

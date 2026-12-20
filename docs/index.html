@@ -73,7 +73,7 @@ footer.site .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-bet
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><a class="home" href="https://dhruvasharma2004.github.io/dhruva/">← <span>Dhruva</span> system</a><nav aria-label="Main"><a href="#sheet">The output</a><a href="#proof">The proof</a><a href="https://github.com/DhruvASharma2004/tppgen">GitHub</a></nav></div></header>
+<header class="top"><div class="wrap"><a class="home" href="https://dhruvasharma2004.github.io/dhruva/">← <span>Dhruva</span> system</a><nav aria-label="Main"><a href="#sheet">The output</a><a href="#screen">The screen</a><a href="#proof">The proof</a><a href="https://github.com/DhruvASharma2004/tppgen">GitHub</a></nav></div></header>
 <main>
 <section class="hero" aria-labelledby="h">
   <canvas id="planet" data-kind="rocky" data-c1="#FF9A6B" data-c2="#6E1F10" aria-hidden="true"></canvas>
@@ -104,6 +104,20 @@ Fetching labels for approved therapies ...
         <div class="row"><span class="k">Population</span><span class="v">Adults and children 6 years and older</span><span class="s">FDA label</span></div><div class="row"><span class="k">Dosing</span><span class="v">Starting dose 15–30 mg daily, divided</span><span class="s">FDA label</span></div><div class="row"><span class="k">Primary endpoint</span><span class="v">Change in QMG and Subject Global Impression</span><span class="s">Label §14</span></div><div class="row"><span class="k">Mechanism</span><span class="v">Voltage-gated K⁺ channel blocker</span><span class="s">Open Targets</span></div><div class="row"><span class="k">Safety benchmark</span><span class="v">Seizures; hypersensitivity incl. anaphylaxis</span><span class="s">FDA label</span></div><div class="row wd"><span class="k">Pricing</span><span class="v">INTERNAL — NOT GUESSED</span><span class="s">withheld</span></div><div class="row wd"><span class="k">Differentiation</span><span class="v">INTERNAL — NOT GUESSED</span><span class="s">withheld</span></div><div class="row wd"><span class="k">Quality attributes</span><span class="v">INTERNAL — NOT GUESSED</span><span class="s">withheld</span></div>
       </div>
     </div>
+  </div>
+</section>
+<section class="band wash" id="screen" aria-labelledby="screen-h">
+  <div class="wrap">
+    <p class="label">The screen</p>
+    <h2 id="screen-h">The same records, asked <em>a second question.</em></h2>
+    <p class="note">Which drugs that already exist act on a target the evidence links to this disease, and have not been tried here yet? One command splits the answer into candidates, what has already been studied, and the targets no drug touches at all.</p>
+    <pre class="term glass mono" tabindex="0"><span class="p">$</span> python -m tppgen repurpose EFO_0020094
+Screening <b>Lambert-Eaton myasthenic syndrome</b> ...
+<span class="ar">-&gt;</span> 8 associated targets to screen
+<span class="ar">-&gt;</span> 6 trials in this indication, to rule out what has been tried
+
+5 approved elsewhere · 2 clinical-stage · 1 already studied here</pre>
+    <p class="note">On Lambert-Eaton it puts amifampridine in the already-studied list, and ranks dalfampridine and guanidine first among the candidates. Both have real clinical history in the disease; the screen found them from public records, with no model and no training data. It ranks reading order, not likelihood of working: it cannot see whether a drug reaches the tissue, what a tolerable dose would do, or whether the target is causal. Every page it writes says so.</p>
   </div>
 </section>
 <section class="band" id="proof" aria-labelledby="proof-h">

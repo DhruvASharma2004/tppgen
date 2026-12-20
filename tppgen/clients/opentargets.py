@@ -43,7 +43,32 @@ query DiseaseDetail($efoId: String!) {
       }
     }
     associatedTargets(page: {index: 0, size: 15}) {
-      rows { score target { id approvedSymbol approvedName } }
+      rows { score datatypeScores { id score } target { id approvedSymbol approvedName } }
+    }
+  }
+}
+"""
+
+
+TARGET_DRUGS_QUERY = """
+query TargetDrugs($id: String!) {
+  target(ensemblId: $id) {
+    id
+    approvedSymbol
+    drugAndClinicalCandidates {
+      count
+      rows {
+        maxClinicalStage
+        drug {
+          id
+          name
+          drugType
+          maximumClinicalStage
+          parentMolecule { id name }
+          mechanismsOfAction { rows { mechanismOfAction actionType } }
+        }
+        diseases { disease { id name } }
+      }
     }
   }
 }
@@ -188,11 +213,52 @@ def disease_detail(efo_id: str) -> dict:
         "known_drugs": known,
         "top_targets": [
             {
+                "id": (r.get("target") or {}).get("id"),
                 "symbol": (r.get("target") or {}).get("approvedSymbol"),
                 "name": (r.get("target") or {}).get("approvedName"),
                 "score": round(r.get("score") or 0, 3),
+                "evidence": [
+                    {"type": (d.get("id") or "").replace("_", " "), "score": round(d.get("score") or 0, 2)}
+                    for d in sorted(r.get("datatypeScores") or [],
+                                    key=lambda d: -(d.get("score") or 0))[:3]
+                ],
             }
             for r in targets
         ],
         "url": f"https://platform.opentargets.org/disease/{disease.get('id')}" if disease.get("id") else None,
     }
+
+
+def target_drugs(ensembl_id: str) -> list[dict]:
+    """Every drug and clinical candidate acting on one target, with the diseases it was studied in.
+
+    This is the raw material for the repurposing screen: a drug already approved
+    somewhere, acting on a target this disease is associated with, is a candidate
+    worth a human reading. The diseases list is what rules out the ones already
+    tried here.
+    """
+    target = _gql(TARGET_DRUGS_QUERY, {"id": ensembl_id}).get("target") or {}
+    out = []
+    for row in (target.get("drugAndClinicalCandidates") or {}).get("rows") or []:
+        drug = row.get("drug") or {}
+        if not drug.get("name"):
+            continue
+        moa = [m.get("mechanismOfAction") for m in
+               ((drug.get("mechanismsOfAction") or {}).get("rows") or []) if m.get("mechanismOfAction")]
+        diseases = [d.get("disease") for d in (row.get("diseases") or []) if d.get("disease")]
+        stage = drug.get("maximumClinicalStage") or row.get("maxClinicalStage")
+        parent = drug.get("parentMolecule") or {}
+        out.append(
+            {
+                "drug": drug.get("name"),
+                "parent": parent.get("name"),
+                "drug_id": drug.get("id"),
+                "type": drug.get("drugType"),
+                "mechanisms": moa,
+                "stage": pretty_stage(stage),
+                "rank": stage_rank(stage),
+                "diseases": [{"id": d.get("id"), "name": d.get("name")} for d in diseases],
+                "url": f"https://platform.opentargets.org/drug/{drug.get('id')}" if drug.get("id") else None,
+            }
+        )
+    return out

@@ -28,6 +28,37 @@ Lambert-Eaton myasthenic syndrome, from the held-out run (`benchmark/outputs_fou
 
 Each drafted field links to the record it came from.
 
+## Repurposing screen
+
+The second module asks a different question: which drugs that already exist act on a target
+public evidence links to this disease, and have not been tried here yet?
+
+```bash
+python -m tppgen repurpose EFO_0020094        # Lambert-Eaton myasthenic syndrome
+```
+
+It takes the disease's top associated targets from Open Targets, pulls every drug acting on
+each of them, and splits the result in three:
+
+- **Candidates** — approved or clinical-stage elsewhere, not yet studied in this indication.
+- **Already studied here** — ruled out as candidates, by Open Targets' disease list and by a
+  search of ClinicalTrials.gov interventions. This list is the useful half: it shows what has
+  been tried.
+- **Targets with no drug at all** — named first. For most rare diseases the causal gene is
+  undruggable today, and that is the finding, not a failure of the screen.
+
+Each candidate carries the target it acts on, the association score, the evidence types behind
+that link (genetic association counts for more than text-mining), and any drug on the same
+target already tried in this indication.
+
+On Lambert-Eaton myasthenic syndrome the screen returns amifampridine as already studied, and
+ranks dalfampridine and guanidine first among the candidates — both have real clinical history
+in LEMS. It found them from public records, with no model and no training data.
+
+A shortlist is not a prediction. The screen cannot see whether a drug reaches the tissue, what
+it would do at a tolerable dose, or whether the target is causal. Those limits are printed on
+every page it writes.
+
 ## Install
 
 ```bash
