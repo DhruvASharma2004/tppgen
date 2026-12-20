@@ -60,6 +60,13 @@ On Lambert-Eaton myasthenic syndrome the screen returns amifampridine as already
 ranks dalfampridine and guanidine first among the candidates — both have real clinical history
 in LEMS. It found them from public records, with no model and no training data.
 
+**Tested.** Twenty drugs that really were repurposed, each hidden from the screen, then
+asked whether it would have surfaced beforehand: 10 of 20 come back in the top 25, median
+rank 6. Five of the eight misses share no target with the disease at all, which is the
+honest limit of a target-based screen rather than a bug. Rules in
+`benchmark/REPURPOSE_RUBRIC.md`, committed before the first run; result in
+`benchmark/REPURPOSE_REPORT.md`.
+
 A shortlist is not a prediction. The screen cannot see whether a drug reaches the tissue, what
 it would do at a tolerable dose, or whether the target is causal. Those limits are printed on
 every page it writes.
