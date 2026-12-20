@@ -48,8 +48,13 @@ each of them, and splits the result in three:
   undruggable today, and that is the finding, not a failure of the screen.
 
 Each candidate carries the target it acts on, the association score, the evidence types behind
-that link (genetic association counts for more than text-mining), and any drug on the same
-target already tried in this indication.
+that link (genetic association counts for more than text-mining), what the drug has been
+studied for elsewhere, and any drug on the same target already tried in this indication.
+That "studied for" column is the fastest plausibility check there is: a channel blocker
+studied only in eye surgery reads very differently from one taken by mouth, and the screen
+leaves that judgement to the reader rather than faking it.
+
+Add `--json` for the same result as data.
 
 On Lambert-Eaton myasthenic syndrome the screen returns amifampridine as already studied, and
 ranks dalfampridine and guanidine first among the candidates — both have real clinical history

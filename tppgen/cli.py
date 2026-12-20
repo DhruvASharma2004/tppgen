@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import webbrowser
@@ -231,8 +232,11 @@ def cmd_repurpose(args) -> int:
     for f in result["failed_targets"]:
         print(f"  ! target skipped: {f}", file=sys.stderr)
 
-    out = Path(args.out or f"repurpose-{args.efo_id}.html")
-    out.write_text(render.render_repurpose(result), encoding="utf-8")
+    out = Path(args.out or f"repurpose-{args.efo_id}.{'json' if args.json else 'html'}")
+    if args.json:
+        out.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    else:
+        out.write_text(render.render_repurpose(result), encoding="utf-8")
     print(f"\n{len(result['approved_candidates'])} approved elsewhere · "
           f"{len(result['candidates']) - len(result['approved_candidates'])} clinical-stage · "
           f"{len(result['already_studied'])} already studied here")
@@ -266,6 +270,7 @@ def main(argv=None) -> int:
     r.add_argument("--max-targets", type=int, default=8,
                    help="how many of the disease's top associated targets to screen")
     r.add_argument("--max-studies", type=int, default=300)
+    r.add_argument("--json", action="store_true", help="write the result as JSON instead of a page")
     r.add_argument("--open", action="store_true", help="open the page when done")
     r.set_defaults(func=cmd_repurpose)
 

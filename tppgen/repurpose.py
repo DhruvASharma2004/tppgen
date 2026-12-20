@@ -148,11 +148,28 @@ def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: 
         names = sorted({n for t in e.get("targets") or [] for n in precedent.get(t["symbol"], [])})
         e["precedent"] = names
 
+    # What the drug is actually used for is the fastest plausibility check a
+    # reader has: a channel blocker used only as a local anaesthetic reads very
+    # differently from one taken daily by mouth. The screen cannot make that
+    # judgement, so it shows the indications and lets the reader make it.
+    for e in list(candidates.values()) + list(already.values()):
+        names = []
+        for d in e.get("diseases") or []:
+            n = d.get("name")
+            if n and n not in names:
+                names.append(n)
+        e["indications"] = names
+        e["n_indications"] = len(names)
+        e["n_targets"] = len(e.get("targets") or [])
+
     def order(e: dict) -> tuple:
         # Approved drugs first (they can be repurposed soonest), then the
         # strength of the target link. No composite score: both are shown.
+        # Hitting several of the disease's targets is real mechanistic overlap,
+        # so it outranks hitting one. Beyond that the order is alphabetical:
+        # nothing in public data ranks two equal candidates honestly.
         return (e.get("rank", 9), not e.get("precedent"), not e.get("strong_evidence"),
-                -(e.get("top_score") or 0), e.get("drug") or "")
+                -(e.get("n_targets") or 0), -(e.get("top_score") or 0), e.get("drug") or "")
 
     ranked = sorted(candidates.values(), key=order)
     return {

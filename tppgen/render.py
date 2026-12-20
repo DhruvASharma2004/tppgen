@@ -138,7 +138,14 @@ REPURPOSE_LIMITS = [
     "returns little, and that silence is about the literature, not about the biology.",
     "Drugs already studied in this indication are listed separately. That list is as useful as the "
     "candidates: it shows what has been tried, and sometimes why it stopped.",
-    "Within a tier, drugs are listed alphabetically. The order inside a tier is not a ranking.",
+    "Order: approved before clinical-stage, then drugs whose target already has something tried "
+    "in this indication, then strength of evidence, then how many of the disease's targets the drug "
+    "hits. Past that the order is alphabetical, and alphabetical is not a ranking.",
+    "The 'studied for' column lists the diseases Open Targets records for this drug acting on "
+    "this target. It is not the drug's full label: a drug can be approved for more than is shown, "
+    "and 'not listed for this target' means the record is silent, not that the drug is unused. "
+    "Read it as a plausibility check \u2014 a channel blocker studied only in eye surgery is a "
+    "different proposition from one taken by mouth \u2014 and check the label before acting on it.",
     "Each target contributes a limited number of drugs, so one promiscuous target cannot flood the "
     "list. A fuller list per target is one query away in Open Targets.",
     "No proprietary, internal or confidential data is used. Public APIs only.",
@@ -159,12 +166,14 @@ def _cand_rows(rows: list[dict], limit: int, show_studied: bool = False) -> str:
             f'<a href="{_esc(t["url"])}" target="_blank" rel="noopener">{_esc(t["symbol"])}</a> '
             f'<span class="dim">{t["score"]}</span><br>' for t in r.get("targets", [])[:3])
         ev = _evidence_label((r.get("targets") or [{}])[0].get("evidence") or [])
+        ind = r.get("indications") or []
+        shown = "; ".join(ind[:3]) + (f" +{len(ind) - 3} more" if len(ind) > 3 else "")
         last = (f'<td>{_esc(r.get("studied_as") or "")}</td>' if show_studied
                 else f'<td>{_esc(", ".join(r.get("precedent") or []) or "none")}</td>')
-        body += (f"<tr><td>{name}</td><td>{_esc(r.get('type'))}</td>"
+        body += (f"<tr><td>{name}</td><td>{_esc(shown or 'not listed for this target')}</td>"
                  f"<td>{_esc(r.get('stage'))}</td><td>{tgt}</td>"
                  f"<td>{_esc(ev)}</td>{last}</tr>")
-    head = ("<thead><tr><th scope=\"col\">Drug</th><th scope=\"col\">Type</th>"
+    head = ("<thead><tr><th scope=\"col\">Drug</th><th scope=\"col\">Studied for, via this target</th>"
             "<th scope=\"col\">Furthest stage</th><th scope=\"col\">Target (association)</th>"
             "<th scope=\"col\">Evidence behind the target link</th>"
             f"<th scope=\"col\">{'Already studied as' if show_studied else 'Same target, already tried here'}</th></tr></thead>")

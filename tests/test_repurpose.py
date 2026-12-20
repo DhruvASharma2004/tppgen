@@ -73,6 +73,20 @@ class TestScreen(unittest.TestCase):
         r = repurpose.screen(DISEASE, [], f)
         self.assertEqual(["TRIED"], r["candidates"][0]["precedent"])
 
+    def test_drug_hitting_more_targets_ranks_above_one_hitting_fewer(self):
+        """Mechanistic overlap is real evidence; alphabetical order is not."""
+        f = self.fetch({"ENSG_A": [drug("ZEBRA", diseases=[("X", "other")]),
+                                   drug("APPLE", diseases=[("X", "other")])],
+                        "ENSG_B": [drug("ZEBRA", diseases=[("X", "other")])]})
+        r = repurpose.screen(DISEASE, [], f)
+        self.assertEqual(["ZEBRA", "APPLE"], [c["drug"] for c in r["candidates"]])
+
+    def test_indications_are_listed_and_deduplicated(self):
+        f = self.fetch({"ENSG_A": [drug("ALPHA", diseases=[("X", "other"), ("Y", "other"),
+                                                           ("Z", "second")])]})
+        r = repurpose.screen(DISEASE, [], f)
+        self.assertEqual(["other", "second"], r["candidates"][0]["indications"])
+
     def test_undrugged_targets_are_reported(self):
         r = repurpose.screen(DISEASE, [], self.fetch({"ENSG_B": [drug("BETA", diseases=[("X", "o")])]}))
         self.assertEqual(["AAA"], [t["symbol"] for t in r["undrugged_targets"]])
