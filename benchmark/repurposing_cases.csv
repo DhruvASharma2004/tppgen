@@ -1,0 +1,21 @@
+drug,disease,efo_id,original_use,source
+THALIDOMIDE,plasma cell myeloma,MONDO_0009693,sedative / morning sickness,FDA approval 2006 (Thalomid)
+SILDENAFIL,pulmonary arterial hypertension,MONDO_0015924,angina,FDA approval 2005 (Revatio)
+DIMETHYL FUMARATE,relapsing-remitting multiple sclerosis,MONDO_0005314,psoriasis (Fumaderm),FDA approval 2013 (Tecfidera)
+MINOXIDIL,androgenetic alopecia,MONDO_0005339,hypertension,FDA approval 1988 (Rogaine)
+AMANTADINE,Parkinson disease,MONDO_0005180,influenza A prophylaxis,FDA approval 1973
+KETAMINE,major depressive disorder,MONDO_0002009,anaesthesia,FDA approval 2019 (Spravato; esketamine)
+RITUXIMAB,rheumatoid arthritis,MONDO_0008383,non-Hodgkin lymphoma,FDA approval 2006
+METHOTREXATE,rheumatoid arthritis,MONDO_0008383,leukaemia,FDA approval 1988
+HYDROXYCHLOROQUINE,systemic lupus erythematosus,MONDO_0007915,malaria,FDA label (Plaquenil)
+TOPIRAMATE,migraine disorder,MONDO_0005277,epilepsy,FDA approval 2004
+BUPROPION,nicotine dependence,MONDO_0008575,major depression,FDA approval 1997 (Zyban)
+NALTREXONE,alcohol dependence,MONDO_0007079,opioid dependence,FDA approval 1994
+MIFEPRISTONE,Cushing syndrome,MONDO_0018912,pregnancy termination,FDA approval 2012 (Korlym)
+COLCHICINE,pericarditis,MONDO_0005904,gout,ESC guideline / CORP trials
+ECULIZUMAB,myasthenia gravis,MONDO_0009688,paroxysmal nocturnal haemoglobinuria,FDA approval 2017
+METFORMIN,polycystic ovary syndrome,MONDO_0008487,type 2 diabetes,widely used off-label; NICE guidance
+BARICITINIB,alopecia areata,MONDO_0005340,rheumatoid arthritis,FDA approval 2022 (Olumiant)
+ASPIRIN,myocardial infarction,MONDO_0005068,analgesia,FDA label secondary prevention
+RALOXIFENE,osteoporosis,MONDO_0005298,developed as a contraceptive/breast programme,FDA approval 1997 (Evista)
+FINGOLIMOD,relapsing-remitting multiple sclerosis,MONDO_0005314,transplant rejection programme,FDA approval 2010 (Gilenya)
