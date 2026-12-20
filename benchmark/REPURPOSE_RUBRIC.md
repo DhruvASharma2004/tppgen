@@ -1,4 +1,4 @@
-# Repurposing-screen benchmark rubric (v1)
+# Repurposing-screen benchmark rubric (v1.1)
 
 Fixed before any run of this benchmark. Committed with a timestamp so the rules cannot
 change after the results are seen. Any later change gets a new version number and a
@@ -52,6 +52,8 @@ as `tppgen.repurpose.canonical` already does.
 3. **Why each miss missed**, computed mechanically, not judged, in one of three classes:
    - `target_not_in_top_n`: the drug acts on a target of this disease, but that target
      sits below the screened cut-off.
+   - `cut_by_per_target_cap`: the drug acts on a screened target, but that target
+     contributed its quota of drugs before reaching it. The screen's own filter lost it.
    - `drug_not_on_target`: Open Targets lists no drug-target link that connects this
      drug to any screened target.
    - `no_shared_target`: the drug and the disease share no target at all in Open Targets.
@@ -62,6 +64,16 @@ patients, and no amount of target evidence predicts that. A screen built on shar
 targets cannot find those, and a benchmark that hid it would be worthless. The split
 between the three classes is the actual result of this benchmark; the headline rate is
 secondary.
+
+## Change log
+
+**v1.1** — added the `cut_by_per_target_cap` miss class. The first run classified three
+misses (aspirin, ketamine, dimethyl fumarate) as `drug_not_on_target`. Checking by hand
+showed two of them act on a target the screen did screen, and were dropped only because
+that target had already contributed its ten drugs. The original class would have blamed
+the data for the screen's own filter. **No score changed**: the categories, the run
+settings and the headline rate are untouched, and this class only splits an existing
+one. The v1 numbers stand as published.
 
 ## Procedure
 

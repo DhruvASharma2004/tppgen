@@ -75,7 +75,7 @@ def _trial_hits(drug: str, studies: list[dict]) -> list[dict]:
 
 
 def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: int = 8,
-           per_target: int = 10) -> dict:
+           per_target: int = 10, blind: str | None = None) -> dict:
     """Rank existing drugs against one disease's associated targets.
 
     `disease` is opentargets.disease_detail output; `fetch_target_drugs` is
@@ -83,7 +83,13 @@ def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: 
     Returns candidates, drugs already studied here, and the targets screened.
     A promiscuous target (a sodium channel binds every local anaesthetic) would
     otherwise flood the list, so each target contributes at most `per_target`.
+
+    `blind` names one drug to treat as never studied in this indication, whatever
+    the record says. It exists for the benchmark: to ask whether the screen would
+    have surfaced a known repurposing success before anyone tried it, the record
+    of it having been tried has to be hidden. It changes nothing else.
     """
+    blinded = (blind or "").strip().lower()
     disease_id = disease.get("id") or ""
     disease_words = _words(disease.get("name"))
     targets = [t for t in (disease.get("top_targets") or []) if t.get("id")][:max_targets]
@@ -106,7 +112,8 @@ def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: 
             key = canonical(row)
             if not key:
                 continue
-            here = _same_indication(disease_id, disease_words, row)
+            here = None if (blinded and key == blinded) else \
+                _same_indication(disease_id, disease_words, row)
             bucket = already if here else candidates
             entry = bucket.get(key)
             if entry is None:
@@ -131,6 +138,8 @@ def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: 
     # A drug already in trials here is not a candidate, whatever Open Targets
     # has indexed: check the registry too.
     for key, entry in list(candidates.items()):
+        if blinded and key == blinded:
+            continue
         hits = _trial_hits(entry["drug"], studies)
         if hits:
             entry["trials"] = hits
@@ -183,4 +192,5 @@ def screen(disease: dict, studies: list[dict], fetch_target_drugs, max_targets: 
         "failed_targets": failed,
         "undrugged_targets": [t for t in screened if not t["n_drugs"]],
         "per_target": per_target,
+        "blind": blind,
     }

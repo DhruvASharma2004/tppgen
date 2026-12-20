@@ -262,3 +262,28 @@ def target_drugs(ensembl_id: str) -> list[dict]:
             }
         )
     return out
+
+
+def drug_targets(name: str) -> dict:
+    """The targets one drug acts on, looked up by name.
+
+    Used by the repurposing benchmark to tell apart the two ways a screen can
+    miss a drug: the drug shares no target with the disease at all, or it does
+    and the screen did not reach that target.
+    """
+    hits = (_gql(
+        "query S($q: String!) { search(queryString: $q, entityNames: [\"drug\"]) "
+        "{ hits { id name } } }", {"q": name}).get("search") or {}).get("hits") or []
+    match = next((h for h in hits if (h.get("name") or "").lower() == name.lower()), None) \
+        or (hits[0] if hits else None)
+    if not match:
+        return {"id": None, "name": None, "targets": []}
+    drug = _gql(
+        "query D($id: String!) { drug(chemblId: $id) { name mechanismsOfAction "
+        "{ rows { targets { id approvedSymbol } } } } }", {"id": match["id"]}).get("drug") or {}
+    targets = {}
+    for row in ((drug.get("mechanismsOfAction") or {}).get("rows") or []):
+        for t in row.get("targets") or []:
+            if t.get("id"):
+                targets[t["id"]] = t.get("approvedSymbol")
+    return {"id": match["id"], "name": drug.get("name") or match.get("name"), "targets": targets}
